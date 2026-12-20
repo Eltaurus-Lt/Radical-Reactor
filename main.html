@@ -456,11 +456,23 @@ z-index: 10;
 
   <script>
     const achievements = {
+      format: function(text, count) {
+        return text.replaceAll('$', count);
+      },
 
-      unlock: function(ach) {
+      unlock: function(ach, count) {
+        const entry = this.dict[ach];
+        if (!entry) return;
+        const stage = entry.stages?.[count];
+        let name = this.format(entry.name, count);
+        if (count !== undefined) {
+          if (!stage) return;
+          name = stage.name ?? name;
+        }
+        
         const achLogL = document.querySelector('interface .log');
         const achL = document.createElement("span");
-        achL.textContent = this.dict[ach].name;
+        achL.textContent = name;
         achLogL.appendChild(achL);
         achL.timer = setTimeout(() => {
           achL.classList.add('fading-out');
@@ -471,6 +483,12 @@ z-index: 10;
 
       progress: function(ach, diff = 1) {
         const entry = this.dict[ach];
+        if (!entry) return;
+        if (entry.stages) {
+          entry.progress = (entry.progress ?? 0) + diff;
+          this.unlock(ach, entry.progress);
+          return;
+        }
         if (!entry?.remaining) return;
         entry.remaining -= diff;
         if (entry.remaining === 0) this.unlock(ach);
@@ -478,25 +496,22 @@ z-index: 10;
     };
 
     achievements.dict = {
-      "15react": {
+      "react15": {
         icon: "",
         name: "15 reactions",
-        description: "Perform 15 reactions",
-        remaining: 15,
-        order: ""
+        description: "Carry out 15 reactions",
+        order: "",
+
+        remaining: 15
       },
-      "kanji5": {
-        icon: "",
-        name: "5 Kanji",
-        description: "Make 5 different kanji",
-        remaining: 5,
-        order: ""
-      },
-      "kanji10": {
-        icon: "",
-        name: "10 Kanji",
-        description: "Make 10 different kanji",
-        remaining: 10,
+      "kanji": {
+        description: "Make $ different kanji",
+        name: "$ Kanji",
+        stages: {
+          5: {icon: ""},
+          10: {icon: "", name: "\\o/ \\o/ \\o/"},
+          15: {icon: ""}
+        },
         order: ""
       },
       "splash": {
@@ -644,12 +659,14 @@ function reactionLookup(cluster) {
   const react = clusterSequence.reduce((r, radical) => r?.[radical], reactions);
   if (!react) {
     return;
-  } else if (typeof react === "string") {
+  } 
+  achievements.progress("react15");
+  if (typeof react === "string") {
     mergeAnimation(cluster, react);
     const kanjiL = kanjiMap.get(react)?.L;
     if (kanjiL && !kanjiL.classList.contains("done")) {
       kanjiL.classList.add("done");
-      achievements.progress("kanji5");
+      achievements.progress("kanji");
     }
     clusters.delete(cluster);
   } else if (Array.isArray(react)) {
@@ -772,7 +789,7 @@ function releaseHold(ev) {
       const y0 = parseFloat(holdedCard.style.top);
       spawnCard([x0 + (dx ?? 0) - boardRect.x - X0, y0 + (dy ?? 0) - boardRect.y - Y0], holdedCard.innerHTML);
     } else {
-      console.log("card deleted");
+      // console.log("card deleted");
     }
   }
 }

@@ -278,7 +278,7 @@
     position: absolute;
     inset: 0;
 
-    //box-shadow: 4px 4px 5px #0005;
+    /* box-shadow: 4px 4px 5px #0005; */
   }
 
   /* holded card */
@@ -388,7 +388,125 @@ z-index: 10;
   outline: solid cyan 1px;
 } */
  
+
+    interface {
+        position: absolute;
+        z-index: 1000;
+        display: block;
+        inset: 0;
+
+        pointer-events: none;
+    }
+
+    interface .log {
+      position: absolute;
+      bottom: 1em;
+      left: 50%;
+      translate: -50%;
+
+      display: flex;
+      flex-direction: column;
+      gap: .5em;
+
+      /* outline: blue solid 2px; */
+      transition: height 1s ease-out;
+    }
+
+    interface .log > span {
+      position: relative;
+
+      padding: 1em 1.5em 1em 3.5em;
+      width: 17em;
+
+      background: white;
+      border-radius: 0.5em;
+      box-shadow: 3px 3px 8px black;
+
+      animation: fade-in 0.3s ease;
+
+      opacity: .8;
+      pointer-events: auto;
+    }
+    interface .log > span.fading-out {
+      transition: opacity 0.3s ease; 
+      opacity: 0;
+    }
+    @keyframes fade-in {
+      from { opacity: 0; transform: translateY(-10px); max-height: 0;}
+      to { max-height: 2em;}
+    }
+    interface .log > span:hover {
+      opacity: 1;
+      cursor: pointer;
+    }
+    interface .log > span:hover::after {
+      position: absolute;
+      content: 'x';
+      right: 0.25em;
+      height: 1em;
+      top: -.25em;
+      transform: scaleY(.9);
+      opacity: .5;
+      /* outline: 1px solid blue; */
+      z-index: 9000;
+    }
+
+
   </style>
+
+  <script>
+    const achievements = {
+
+      unlock: function(ach) {
+        const achLogL = document.querySelector('interface .log');
+        const achL = document.createElement("span");
+        achL.textContent = this.dict[ach].name;
+        achLogL.appendChild(achL);
+        achL.timer = setTimeout(() => {
+          achL.classList.add('fading-out');
+          achL.addEventListener('transitionend', achL.remove);
+        }, 3500);
+        return;
+      },
+
+      progress: function(ach, diff = 1) {
+        const entry = this.dict[ach];
+        if (!entry?.remaining) return;
+        entry.remaining -= diff;
+        if (entry.remaining === 0) this.unlock(ach);
+      }
+    };
+
+    achievements.dict = {
+      "15react": {
+        icon: "",
+        name: "15 reactions",
+        description: "Perform 15 reactions",
+        remaining: 15,
+        order: ""
+      },
+      "kanji5": {
+        icon: "",
+        name: "5 Kanji",
+        description: "Make 5 different kanji",
+        remaining: 5,
+        order: ""
+      },
+      "kanji10": {
+        icon: "",
+        name: "10 Kanji",
+        description: "Make 10 different kanji",
+        remaining: 10,
+        order: ""
+      },
+      "splash": {
+        icon: "",
+        name: "水の音",
+        description: "Drop a card into a pond",
+        order: ""
+      }
+    }
+  </script>
 </head>
 <body lang="ja">
   <card></card>
@@ -402,6 +520,11 @@ z-index: 10;
   </sidepanel>
   <drawer><card>一</card><card>｜</card><card>丶</card><card>口</card><card>人</card></drawer>
   <board>
+    <interface>
+      <button style="pointer-events: auto" onclick="achievements.unlock('splash')">unlock</button>
+      <div class="log">
+      </div>
+    </interface>
     <null>
       <layer id="cardsLayer"></layer>
       <layer id="decorationsLayer">
@@ -523,7 +646,11 @@ function reactionLookup(cluster) {
     return;
   } else if (typeof react === "string") {
     mergeAnimation(cluster, react);
-    kanjiMap.get(react)?.L?.classList?.add("done");
+    const kanjiL = kanjiMap.get(react)?.L;
+    if (kanjiL && !kanjiL.classList.contains("done")) {
+      kanjiL.classList.add("done");
+      achievements.progress("kanji5");
+    }
     clusters.delete(cluster);
   } else if (Array.isArray(react)) {
     // todo: non-unique reactions

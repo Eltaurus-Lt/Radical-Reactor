@@ -26,15 +26,21 @@
   <link rel="stylesheet" href="css/Lt.css">
 
   <style>
-    :where(kanjilist, search,
-    card, print, group, layer,
-    drawer, sidepanel, board, null, BG) {
+    :where(
+      kanjilist, search,
+      print, group, layer,
+      drawer, sidepanel, board, null, BG
+    ) {
       display: block;
+    }
+
+    body:not(.debug) .debug {
+      display: none;
     }
   </style>
 
 </head>
-<body lang="ja">
+<body lang="ja" class="-debug">
   <card></card>
   <sidepanel>
     <kanjilist>
@@ -47,7 +53,7 @@
   <drawer><card>一</card><card>｜</card><card>丶</card><card>口</card><card>人</card></drawer>
   <board>
     <interface>
-      <button style="pointer-events: auto">log</button> <!-- todo: remove -->
+      <button class="debug" style="pointer-events: auto">log</button> <!-- todo: remove -->
       <div class="log">
       </div>
     </interface>
@@ -66,6 +72,7 @@
 <script type="module">
 
 document.body.dataset.loading = 0; // show preloader
+window.debug = () => {document.body.classList.add("debug")};
 
 /* loading file contents */
 const [filters_svg, decos_preset, reactions, kanjiList] = await Promise.all([
@@ -74,7 +81,7 @@ const [filters_svg, decos_preset, reactions, kanjiList] = await Promise.all([
   fetch('reactions.json').then(r=>r.json()),
   fetch('kanji.json').then(r=>r.json())
 ]);
-import achievements from "./achievements/scripts.js";
+import achievements from "./achievements/achievements.js";
 // window.achs = achievements.dict;
 document.querySelector("interface button").onclick = () => achievements.log?.('log'); // todo: remove
 
@@ -127,7 +134,7 @@ function reactionLookup(cluster) {
   } else if (Array.isArray(react)) {
     // todo: non-unique reactions
   } else {
-    console.log(react);
+    // console.log(react);
   }
 }
 

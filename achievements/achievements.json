@@ -19,13 +19,12 @@
     "order": ""
   },
   "chain": {
-    "icon": "",
     "name": "Chain reaction $",
     "description": "Peform $ reactions in a single move",
     "order": "",
     "stages": {
       "2": {"icon": "chain.gif", "name": "Chain reaction", "description": "Cause more than one reaction with a single move"},
-      "5": {"icon": ""}
+      "5": {"icon": "chain.gif"}
     }
   },
   "splash": {

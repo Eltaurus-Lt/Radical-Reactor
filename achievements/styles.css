@@ -24,7 +24,7 @@ interface .log {
 interface .log > span {
   position: relative;
 
-  padding: 1em 1.5em 1em 3.5em;
+  padding: 1em 1.5em;
   width: 17em;
 
   background: white;
@@ -32,7 +32,7 @@ interface .log > span {
   box-shadow: 3px 3px 8px black;
 
   animation: fade-in .5s ease;
-/* todo: fix transitions | move screentime to css */
+  --hold-on: 2.5s; /* time before autodeletion */
   opacity: .8;
   pointer-events: auto;
 }
@@ -58,4 +58,20 @@ interface .log > span:hover::after {
   opacity: .5;
   /* outline: 1px solid blue; */
   z-index: 9000;
+}
+
+interface .log > span {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+}
+interface .log > span img {
+  width: 48px;
+  margin-right: 1em;
+  border-radius: 2px;
+}
+
+interface .log > span:has(img) {
+  justify-content: flex-start;
 }

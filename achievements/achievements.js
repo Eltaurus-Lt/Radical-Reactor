@@ -1,17 +1,19 @@
 const achievements = {
   format: function(text, count) {
-    return text.replaceAll('$', count);
+    return text?.replaceAll('$', count);
   },
 
   log: function(message, icon) {
     const achLogL = document.querySelector('interface .log');
     const achL = document.createElement("span");
-    achL.textContent = message;
+    achL.innerHTML = `${!!icon?`<img src="achievements/icons/${icon}">`:""}<span>${message}</span>`;
     achLogL.appendChild(achL);
+    const hold_on = getComputedStyle(achL).getPropertyValue("--hold-on").trim();
+    const timeout = hold_on.endsWith('ms') ? parseFloat(hold_on) : parseFloat(hold_on) * 1000;
     achL.timer = setTimeout(() => {
       achL.classList.add('fading-out');
       achL.addEventListener('transitionend', achL.remove);
-    }, 3500);
+    }, timeout);
     return;
   },
 
@@ -20,17 +22,19 @@ const achievements = {
     if (!entry) return;
 
     const stage = entry.stages?.[count];
-    let name = this.format(entry.name, count);
+    let achName = this.format(entry.name, count);
+    let icon = this.format(entry.icon, count);
     if (count !== undefined) {
       if (!stage || stage.unlocked) return;
-      name = stage.name ?? name;
+      achName = stage.name ?? achName;
+      icon = stage.icon ?? icon;
       stage.unlocked = true;
     } else {
       if (entry.unlocked) return;
       entry.unlocked = true;
     }
 
-    this.log(name);
+    this.log(achName, icon);
   },
 
   progress: function(ach, diff = 1) {

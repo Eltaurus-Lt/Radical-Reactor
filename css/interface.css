@@ -1,0 +1,138 @@
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+}
+
+body {
+  display: grid;
+  grid-template-columns: 16rem 1fr;
+  grid-template-rows: 12rem 1fr;
+
+  font-family: sans-serif;
+  overflow: hidden;
+}
+
+drawer {
+  display: flex;
+  padding: 3rem 2rem;
+  gap: 1rem;
+
+  background: #92664a;
+}
+
+  sidepanel {
+  grid-row: 1 / span 2;
+
+  padding: 2em 1em;
+  border-right: .5rem solid slategray;
+  height: 100%;
+}
+
+kanjilist {
+  display: grid;
+  align-items: start;
+  align-content: start;
+  gap: 0.5em;
+
+  overflow-y: auto;
+}
+
+kanjilist span {
+  padding: .5em;
+  padding-left: 1em;
+  border: 1px solid gray;
+
+  font-size: 1.25rem;
+}
+kanjilist span::before {
+  content: attr(kanji) "\00A0\00A0";
+}
+
+kanjilist span.done {
+  border-color: forestgreen;
+  background-color: lightgreen;
+}
+
+search {
+  position: relative;
+  margin-top: 1em;
+  width: 100%;
+  height: min-content;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+search input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+search #search-btn {
+  position: absolute;
+  right: 0;
+  width: 1em;
+  height: 1em;
+  background: slategray;
+}
+
+board {
+  position: relative;
+
+  background: green; /*beige;*/
+  overflow: hidden;
+}
+board.panning {
+  cursor: move;
+}
+
+layer {
+  position: relative;
+}
+
+BG {
+  width: 100%;
+  height: 100%;
+  z-index: -100;
+
+  background: #808080;/*beige;#eee2;*/
+
+  filter: url(#sandF);
+}
+
+null {
+  position: absolute;
+  z-index: 100;
+}
+
+
+/* board::after,
+board::before {
+  content: '';
+  display: block;
+  position: absolute;
+}
+
+board::after {
+  height: 100%;
+  top: 0;
+  bottom: 0;
+  left: 150px;
+  width: 200px;
+  outline: solid yellow 1px;
+}
+board::before {
+z-index: 10;
+  width: 100%;
+  left: 0;
+  right: 0;
+  top: 150px;
+  height: 200px;
+  outline: solid cyan 1px;
+} */

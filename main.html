@@ -14,514 +14,25 @@
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="app" />
 
+  <!-- todo: seo json -->
+
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="icon" type="image/svg+xml" href="">
 
+  <link rel="stylesheet" href="css/interface.css">
+  <link rel="stylesheet" href="css/cards.css">
+  <link rel="stylesheet" href="decos/decos.css">
+  <link rel="stylesheet" href="achievements/styles.css">
   <link rel="stylesheet" href="css/Lt.css">
 
-  <svg id="filters" xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position: absolute;">
-    <filter id="sandF" color-interpolation-filters="sRGB">
-      <feImage 
-        id="noiseTile"
-        preserveAspectRatio="none"
-        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"
-        width="200" 
-        height="200" 
-        result="rawGrain" 
-      />
-
-      <feTile in="rawGrain" x="0" y="0" width="100%" height="100%" result="tiledGrain" />
-
-      <feColorMatrix type="matrix" values=".55 0 0 0 .5  0 .9 0 0 .2  0 0 1 0 0  0 0 0 0.9 0" in="tiledGrain" result="fadedGrain" />
-
-      <feGaussianBlur in="SourceGraphic" stdDeviation="5" result="bump" />
-
-      <feDisplacementMap in="fadedGrain" in2="bump" scale="12" xChannelSelector="R" yChannelSelector="G" result="displacedGrain"/>
-
-      <feColorMatrix in="bump" type="luminanceToAlpha" result="height"/>
-
-      <feDiffuseLighting in="height" surfaceScale="8" diffuseConstant="1" lighting-color="white" result="light">
-        <fePointLight x="250" y="250" z="400" />
-        <feDistantLight azimuth="45" elevation="60" />
-      </feDiffuseLighting>
-
-      <feBlend in="light" in2="displacedGrain" mode="soft-light"/>
-
-    </filter>
-
-  </svg>
-
   <style>
-  
-  :root {
-    --brim-col: yellowgreen;#7ED957;#6CC644;#5DBB63;#4CAF50;#6CC644;
-    --brim-outline: forestgreen;
-  }
-
-  kanjilist, search,
-  card, print, group, layer,
-  drawer, sidepanel, board, null, BG {
-    display: block;
-  }
-
-  layer {
-    position: relative;
-  }
-
-  html, body {
-    margin: 0;
-    width: 100%;
-    height: 100%;
-
-    user-select: none;
-    -webkit-user-select: none;
-    -moz-user-select: none;
-    -ms-user-select: none;
-  }
-
-  body {
-    display: grid;
-    grid-template-columns: 16rem 1fr;
-    grid-template-rows: 12rem 1fr;
-
-    font-family: sans-serif;
-    overflow: hidden;
-  }
-
-  drawer {
-    display: flex;
-    padding: 3rem 2rem;
-    gap: 1rem;
-
-    background: #92664a;
-  }
-  drawer card {
-    position: relative;
-  }
-
-  sidepanel {
-    grid-row: 1 / span 2;
-
-    padding: 2em 1em;
-    border-right: .5rem solid slategray;
-    height: 100%;
-  }
-
-  kanjilist {
-    display: grid;
-    align-items: start;
-    align-content: start;
-    gap: 0.5em;
-
-    overflow-y: auto;
-  }
-
-  kanjilist span {
-    padding: .5em;
-    padding-left: 1em;
-    border: 1px solid gray;
-
-    font-size: 1.25rem;
-  }
-  kanjilist span::before {
-    content: attr(kanji) "\00A0\00A0";
-  }
-
-  kanjilist span.done {
-    border-color: forestgreen;
-    background-color: lightgreen;
-  }
-
-  search {
-    position: relative;
-    margin-top: 1em;
-    width: 100%;
-    height: min-content;
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-  }
-
-  search input {
-    width: 100%;
-    box-sizing: border-box;
-  }
-
-  search #search-btn {
-    position: absolute;
-    right: 0;
-    width: 1em;
-    height: 1em;
-    background: slategray;
-  }
-
-  board {
-    position: relative;
-
-    background: green;beige;
-    overflow: hidden;
-  }
-  board.panning {
-    cursor: move;
-  }
-
-  BG {
-    width: 100%;
-    height: 100%;
-    z-index: -100;
-
-    background: #808080;beige;#eee2;
-
-    filter: url(#sandF);
-  }
-
-  null {
-    position: absolute;
-    z-index: 100;
-  }
-
-  @property --offset {
-    syntax: "<length>";
-    inherits: false;
-    initial-value: 0;
-  }
-
-  card {
-    width: 5rem;
-    height: 7rem;
-    position: absolute;
-
-    font-size: 2rem;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-
-    background: white;
-    border: slategray solid 1px;
-    border-radius: 4px;
-
-    transform: translate(calc(-1 * var(--offset)), calc(-1 * var(--offset)));
-    box-shadow: 1px 1px 0 var(--brim-col),
-                2px 3px 0 var(--brim-col),
-                3px 4px 0 var(--brim-col),
-                4px 5px 0 var(--brim-outline),
-                calc(3px + var(--offset)) calc(3px + var(--offset)) 3px #0007,
-                calc(7px + var(--offset)) calc(7px + var(--offset)) 9px #0005;
-
-    --lifting-dur: .12s;
-    transition: --offset var(--lifting-dur) ease,
-                box-shadow var(--lifting-dur) ease;
-    cursor: grab;
-  }
-  card.holded {
-    --offset: 15px;
-    cursor: grabbing;
-    box-shadow: 1px 1px 0 var(--brim-col),
-                2px 3px 0 var(--brim-col),
-                3px 4px 0 var(--brim-col),
-                4px 5px 0 var(--brim-outline),
-                calc(3px + var(--offset)) calc(3px + var(--offset)) 20px #0003,
-                calc(7px + var(--offset)) calc(7px + var(--offset)) 35px #0001;
-  }
-
-  card.merging {
-    --offset: 15px;
-    --lifting-dur: .2s;
-    z-index: 150;
-    animation: mergeAnimation .3s ease forwards;
-    box-shadow: 1px 1px 0 var(--brim-col),
-                2px 3px 0 var(--brim-col),
-                3px 4px 0 var(--brim-col),
-                4px 5px 0 var(--brim-outline),
-                calc(3px + var(--offset)) calc(3px + var(--offset)) 20px #0003,
-                calc(7px + var(--offset)) calc(7px + var(--offset)) 35px #0001;
-  }
-  @keyframes mergeAnimation {
-    to {
-      translate: var(--offsetX) var(--offsetY);
+    :where(kanjilist, search,
+    card, print, group, layer,
+    drawer, sidepanel, board, null, BG) {
+      display: block;
     }
-  }
-
-  card[cluster] {
-    background-color: color-mix(in srgb, white 80%, var(--cluster-col));
-  }
-  card[cluster="0"]  { --cluster-col: red; }
-  card[cluster="1"]  { --cluster-col: lime; }
-  card[cluster="2"]  { --cluster-col: blue; }
-  card[cluster="3"]  { --cluster-col: yellow; }
-  card[cluster="4"]  { --cluster-col: cyan; }
-  card[cluster="5"]  { --cluster-col: magenta; }
-  card[cluster="6"]  { --cluster-col: orange; }
-  card[cluster="7"]  { --cluster-col: purple; }
-  card[cluster="8"]  { --cluster-col: teal; }
-  card[cluster="9"]  { --cluster-col: brown; }
-  card[cluster="10"] { --cluster-col: pink; }
-  card[cluster="11"] { --cluster-col: gold; }
-  card[cluster="12"] { --cluster-col: olive; }
-  card[cluster="13"] { --cluster-col: navy; }
-  card[cluster="14"] { --cluster-col: maroon; }
-  card[cluster="15"] { --cluster-col: turquoise; }
-  card[cluster="16"] { --cluster-col: coral; }
-  card[cluster="17"] { --cluster-col: indigo; }
-  card[cluster="18"] { --cluster-col: crimson; }
-  card[cluster="19"] { --cluster-col: chartreuse; }
-  card[cluster="20"] { --cluster-col: darkviolet; }
-  card[cluster="21"] { --cluster-col: deepskyblue; }
-  card[cluster="22"] { --cluster-col: orangered; }
-  card[cluster="23"] { --cluster-col: mediumspringgreen; }
-  card[cluster="24"] { --cluster-col: hotpink; }
-
-  card::after {
-    content: '';
-    display: block;
-    position: absolute;
-    inset: 0;
-
-    /* box-shadow: 4px 4px 5px #0005; */
-  }
-
-  /* holded card */
-  body > card {
-    z-index: 200;
-  }
-  body > card:not(.holded) {
-    visibility: hidden;
-  }
-
-  /* decorations */
-
-  layer#decorationsLayer {
-    z-index: -1;
-  }
-
-  print,
-  layer#decorationsLayer > deco {
-    left: 0;
-    right: 0;
-    translate: -50% -50%;
-    transform: translate(var(--x), var(--y)) rotate(var(--angle));
-  }
-
-  deco {
-    display: block;
-    position: absolute;
-  }
-
-  deco.rock {
-    width: 70px;
-    height: 50px;
-    border-radius: 6px;
-    --prime-col: #2f2f2f;
-    background-color: color-mix(in lab, var(--prime-col) var(--blend, 50%), slategray);
-  }
-
-  /* 
-  deco.rock[q="1"] {--prime-col: lime;}
-  deco.rock[q="2"] {--prime-col: darkblue;}
-  deco.rock[q="3"] {--prime-col: crimson;} 
-  */
-
-  deco.pond {
-    width: 420px;
-    height: 420px;
-    background-color: #87cefac0;
-    mask-image: var(--mask);
-    filter: blur(10px);
-  }
-
-  /* prints */
-
-  print {
-    position: absolute;
-    background: black;
-  }
-  print.deco {
-    width: 70px;
-    height: 50px;
-    
-    border-radius: 9px;
-    box-shadow: 0 0 0  9px white,
-                0 0 0 18px black,
-                0 0 0 27px white,
-                0 0 0 36px black,
-                0 0 0 45px white;
-  }
-  print.card {
-    opacity: 0;
-    transition: opacity 0.04s ease .08s;
-    
-    width: 5rem;
-    height: 7rem;
-    --angle: 0;
-    translate: 0;
-
-    border: white solid 9px;
-    border-radius: calc(4px + 9px);
-  }
-  print.printed {
-    opacity: 1;
-  }
-
-/* board::after,
-board::before {
-  content: '';
-  display: block;
-  position: absolute;
-}
-
-board::after {
-  height: 100%;
-  top: 0;
-  bottom: 0;
-  left: 150px;
-  width: 200px;
-  outline: solid yellow 1px;
-}
-board::before {
-z-index: 10;
-  width: 100%;
-  left: 0;
-  right: 0;
-  top: 150px;
-  height: 200px;
-  outline: solid cyan 1px;
-} */
- 
-
-    interface {
-        position: absolute;
-        z-index: 1000;
-        display: block;
-        inset: 0;
-
-        pointer-events: none;
-    }
-
-    interface .log {
-      position: absolute;
-      bottom: 1em;
-      left: 50%;
-      translate: -50%;
-
-      display: flex;
-      flex-direction: column;
-      gap: .5em;
-
-      /* outline: blue solid 2px; */
-      transition: height 1s ease-out;
-    }
-
-    interface .log > span {
-      position: relative;
-
-      padding: 1em 1.5em 1em 3.5em;
-      width: 17em;
-
-      background: white;
-      border-radius: 0.5em;
-      box-shadow: 3px 3px 8px black;
-
-      animation: fade-in 0.3s ease;
-
-      opacity: .8;
-      pointer-events: auto;
-    }
-    interface .log > span.fading-out {
-      transition: opacity 0.3s ease; 
-      opacity: 0;
-    }
-    @keyframes fade-in {
-      from { opacity: 0; transform: translateY(-10px); max-height: 0;}
-      to { max-height: 2em;}
-    }
-    interface .log > span:hover {
-      opacity: 1;
-      cursor: pointer;
-    }
-    interface .log > span:hover::after {
-      position: absolute;
-      content: 'x';
-      right: 0.25em;
-      height: 1em;
-      top: -.25em;
-      transform: scaleY(.9);
-      opacity: .5;
-      /* outline: 1px solid blue; */
-      z-index: 9000;
-    }
-
-
   </style>
 
-  <script>
-    const achievements = {
-      format: function(text, count) {
-        return text.replaceAll('$', count);
-      },
-
-      unlock: function(ach, count) {
-        const entry = this.dict[ach];
-        if (!entry) return;
-        const stage = entry.stages?.[count];
-        let name = this.format(entry.name, count);
-        if (count !== undefined) {
-          if (!stage) return;
-          name = stage.name ?? name;
-        }
-        
-        const achLogL = document.querySelector('interface .log');
-        const achL = document.createElement("span");
-        achL.textContent = name;
-        achLogL.appendChild(achL);
-        achL.timer = setTimeout(() => {
-          achL.classList.add('fading-out');
-          achL.addEventListener('transitionend', achL.remove);
-        }, 3500);
-        return;
-      },
-
-      progress: function(ach, diff = 1) {
-        const entry = this.dict[ach];
-        if (!entry) return;
-        if (entry.stages) {
-          entry.progress = (entry.progress ?? 0) + diff;
-          this.unlock(ach, entry.progress);
-          return;
-        }
-        if (!entry?.remaining) return;
-        entry.remaining -= diff;
-        if (entry.remaining === 0) this.unlock(ach);
-      }
-    };
-
-    achievements.dict = {
-      "react15": {
-        icon: "",
-        name: "15 reactions",
-        description: "Carry out 15 reactions",
-        order: "",
-
-        remaining: 15
-      },
-      "kanji": {
-        description: "Make $ different kanji",
-        name: "$ Kanji",
-        stages: {
-          5: {icon: ""},
-          10: {icon: "", name: "\\o/ \\o/ \\o/"},
-          15: {icon: ""}
-        },
-        order: ""
-      },
-      "splash": {
-        icon: "",
-        name: "水の音",
-        description: "Drop a card into a pond",
-        order: ""
-      }
-    }
-  </script>
 </head>
 <body lang="ja">
   <card></card>
@@ -536,91 +47,13 @@ z-index: 10;
   <drawer><card>一</card><card>｜</card><card>丶</card><card>口</card><card>人</card></drawer>
   <board>
     <interface>
-      <button style="pointer-events: auto" onclick="achievements.unlock('splash')">unlock</button>
+      <button style="pointer-events: auto">log</button> <!-- todo: remove -->
       <div class="log">
       </div>
     </interface>
     <null>
       <layer id="cardsLayer"></layer>
-      <layer id="decorationsLayer">
-        <deco class="rock print" cellSize=800 q=0 seed="5"></deco>
-        <deco class="rock print" cellSize=800 q=0></deco>
-        <deco class="rock print" cellSize=800 q=0></deco>
-        <deco class="rock print" cellSize=800 q=0></deco>
-        <deco class="rock print" cellSize=800 q=0></deco>
-        <deco class="rock print" cellSize=800 q=0></deco>
-        <deco class="rock print" cellSize=800 q=0></deco>
-        <deco class="rock print" cellSize=800 q=0></deco>
-        <deco class="rock print" cellSize=800 q=0></deco>
-        <deco class="rock print" cellSize=800 q=0></deco>
-        <deco class="rock print" cellSize=800 q=0></deco>
-        <deco class="rock print" cellSize=800 q=0></deco>
-        <deco class="rock print" cellSize=800 q=0></deco>
-        <deco class="rock print" cellSize=800 q=0></deco>
-        <deco class="rock print" cellSize=800 q=0></deco>
-        <deco class="rock print" cellSize=800 q=0></deco>
-        <deco class="rock print" cellSize=800 q=0></deco>
-        <deco class="rock print" cellSize=800 q=0></deco>
-
-        <deco class="rock print" cellSize=800 q=1></deco>
-        <deco class="rock print" cellSize=800 q=1></deco>
-        <deco class="rock print" cellSize=800 q=1></deco>
-        <deco class="rock print" cellSize=800 q=1></deco>
-        <deco class="rock print" cellSize=800 q=1></deco>
-        <deco class="rock print" cellSize=800 q=1></deco>
-        <deco class="rock print" cellSize=800 q=1></deco>
-        <deco class="rock print" cellSize=800 q=1></deco>
-        <deco class="rock print" cellSize=800 q=1></deco>
-        <deco class="rock print" cellSize=800 q=1></deco>
-        <deco class="rock print" cellSize=800 q=1></deco>
-        <deco class="rock print" cellSize=800 q=1></deco>
-        <deco class="rock print" cellSize=800 q=1></deco>
-        <deco class="rock print" cellSize=800 q=1></deco>
-        <deco class="rock print" cellSize=800 q=1></deco>
-        <deco class="rock print" cellSize=800 q=1></deco>
-        <deco class="rock print" cellSize=800 q=1></deco>
-        <deco class="rock print" cellSize=800 q=1></deco>
-
-        <deco class="rock print" cellSize=800 q=2></deco>
-        <deco class="rock print" cellSize=800 q=2></deco>
-        <deco class="rock print" cellSize=800 q=2></deco>
-        <deco class="rock print" cellSize=800 q=2></deco>
-        <deco class="rock print" cellSize=800 q=2></deco>
-        <deco class="rock print" cellSize=800 q=2></deco>
-        <deco class="rock print" cellSize=800 q=2></deco>
-        <deco class="rock print" cellSize=800 q=2></deco>
-        <deco class="rock print" cellSize=800 q=2></deco>
-        <deco class="rock print" cellSize=800 q=2></deco>
-        <deco class="rock print" cellSize=800 q=2></deco>
-        <deco class="rock print" cellSize=800 q=2></deco>
-        <deco class="rock print" cellSize=800 q=2></deco>
-        <deco class="rock print" cellSize=800 q=2></deco>
-        <deco class="rock print" cellSize=800 q=2></deco>
-        <deco class="rock print" cellSize=800 q=2></deco>
-        <deco class="rock print" cellSize=800 q=2></deco>
-        <deco class="rock print" cellSize=800 q=2></deco>
-
-        <deco class="rock print" cellSize=800 q=3></deco>
-        <deco class="rock print" cellSize=800 q=3></deco>
-        <deco class="rock print" cellSize=800 q=3></deco>
-        <deco class="rock print" cellSize=800 q=3></deco>
-        <deco class="rock print" cellSize=800 q=3></deco>
-        <deco class="rock print" cellSize=800 q=3></deco>
-        <deco class="rock print" cellSize=800 q=3></deco>
-        <deco class="rock print" cellSize=800 q=3></deco>
-        <deco class="rock print" cellSize=800 q=3></deco>
-        <deco class="rock print" cellSize=800 q=3></deco>
-        <deco class="rock print" cellSize=800 q=3></deco>
-        <deco class="rock print" cellSize=800 q=3></deco>
-        <deco class="rock print" cellSize=800 q=3></deco>
-        <deco class="rock print" cellSize=800 q=3></deco>
-        <deco class="rock print" cellSize=800 q=3></deco>
-        <deco class="rock print" cellSize=800 q=3></deco>
-        <deco class="rock print" cellSize=800 q=3></deco>
-        <deco class="rock print" cellSize=800 q=3></deco>
-
-        <deco class="pond print" cellSize=800 q=0 seed="a4"></deco>
-      </layer>
+      <layer id="decorationsLayer"></layer>
     </null>
     <BG>
       <null>
@@ -632,10 +65,30 @@ z-index: 10;
 
 <script type="module">
 
-// loading data assets
-const reactions = await fetch('reactions.json').then(r=>r.json());
+document.body.dataset.loading = 0; // show preloader
 
-const kanjiList = await fetch('kanji.json').then(r=>r.json());
+/* loading file contents */
+const [filters_svg, decos_preset, achievements_dict, reactions, kanjiList] = await Promise.all([
+  fetch('decos/filters/filters.svg').then(r=>r.text()),
+  fetch('decos/decos.html').then(r=>r.text()),
+  fetch('achievements/achievements.json').then(r=>r.json()),
+  fetch('reactions.json').then(r=>r.json()),
+  fetch('kanji.json').then(r=>r.json())
+]);
+import achievements from "/achievements/scripts.js";
+// window.achs = achievements.dict;
+document.querySelector("interface button").onclick = () => achievements.log?.('log'); // todo: remove
+
+// appending svg filters
+const filtersL = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+// filtersL.id = 'filters';
+filtersL.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+new DOMParser().parseFromString(filters_svg, 'image/svg+xml')
+  .querySelectorAll('filter')
+  .forEach(filter => filtersL.appendChild(document.importNode(filter, true)));
+document.body.appendChild(filtersL);
+
+// populating kanji sidebar
 const kanjiListL = document.querySelector("kanjilist");
 const kanjiMap = new Map();
 kanjiList.forEach(entry => {
@@ -646,6 +99,8 @@ kanjiList.forEach(entry => {
   kanjiMap.set(entry.kanji, {});
   kanjiMap.get(entry.kanji).L = entryL;
 });
+
+
 
 
 // reactions.js
@@ -660,13 +115,14 @@ function reactionLookup(cluster) {
   if (!react) {
     return;
   } 
-  achievements.progress("react15");
+  achievements.progress?.("react15");
+  achievements.progress?.("chain");
   if (typeof react === "string") {
     mergeAnimation(cluster, react);
     const kanjiL = kanjiMap.get(react)?.L;
     if (kanjiL && !kanjiL.classList.contains("done")) {
       kanjiL.classList.add("done");
-      achievements.progress("kanji");
+      achievements.progress?.("kanji");
     }
     clusters.delete(cluster);
   } else if (Array.isArray(react)) {
@@ -706,11 +162,11 @@ const nulls = document.querySelectorAll("null");
 const groundLayer = document.getElementById("cardsLayer");
 const sandF = document.getElementById("noiseTile");
 
-const holdedCard = document.querySelector("body > card");
+const holdedCardL = document.querySelector("body > card");
 
 let [X0, Y0] = [0, 0];
 
-const cardStyle = window.getComputedStyle(holdedCard);
+const cardStyle = window.getComputedStyle(holdedCardL);
 const { Clusters } = await import(`./classes/clusters.js?v=${Date.now()}`);
 const clusters = new Clusters([ cardStyle.width, cardStyle.height ]);
 
@@ -752,15 +208,15 @@ function spawnCard(pos, innerHTML, animated = true) {
 document.addEventListener('mousedown', ev => {
  if (ev.target.tagName === "CARD") {
     if (ev.target.classList.contains("animated")) return;
-    holdedCard.classList.add("holded");
-    holdedCard.innerHTML = ev.target.innerHTML;
-    holdedCard.start = [ev.clientX, ev.clientY];
-    holdedCard.style.translate = "0";
+    holdedCardL.classList.add("holded");
+    holdedCardL.innerHTML = ev.target.innerHTML;
+    holdedCardL.start = [ev.clientX, ev.clientY];
+    holdedCardL.style.translate = "0";
 
     if (ev.target.closest("board")) {
       const boardRect = boardL.getBoundingClientRect();
-      holdedCard.style.left = `${parseFloat(ev.target.style.left) + X0 + boardRect.x}px`;
-      holdedCard.style.top = `${parseFloat(ev.target.style.top) + Y0 + boardRect.y}px`;
+      holdedCardL.style.left = `${parseFloat(ev.target.style.left) + X0 + boardRect.x}px`;
+      holdedCardL.style.top = `${parseFloat(ev.target.style.top) + Y0 + boardRect.y}px`;
       if (!ev.ctrlKey && !ev.metaKey && !ev.altKey) {
         clusters.remove(ev.target).map(reactionLookup);
         ev.target.remove();
@@ -768,8 +224,8 @@ document.addEventListener('mousedown', ev => {
       }
     } else if (ev.target.closest("drawer")) {
       const cardRect = ev.target.getBoundingClientRect();
-      holdedCard.style.left = `${cardRect.x}px`;
-      holdedCard.style.top = `${cardRect.y}px`;
+      holdedCardL.style.left = `${cardRect.x}px`;
+      holdedCardL.style.top = `${cardRect.y}px`;
     }
   } else if (ev.target.closest("board")) {
     boardL.classList.add("panning");
@@ -779,15 +235,16 @@ document.addEventListener('mousedown', ev => {
 
 function releaseHold(ev) {
   boardL.classList.remove("panning");
-  if (holdedCard.classList.contains("holded")) {
-    holdedCard.classList.remove("holded");
+  if (holdedCardL.classList.contains("holded")) {
+    holdedCardL.classList.remove("holded");
 
     const boardRect = boardL.getBoundingClientRect();
     if (ev.clientX > boardRect.x && ev.clientY > boardRect.y) {
-      const [dx, dy] = holdedCard.style.translate.split(' ').map(parseFloat);
-      const x0 = parseFloat(holdedCard.style.left);
-      const y0 = parseFloat(holdedCard.style.top);
-      spawnCard([x0 + (dx ?? 0) - boardRect.x - X0, y0 + (dy ?? 0) - boardRect.y - Y0], holdedCard.innerHTML);
+      const [dx, dy] = holdedCardL.style.translate.split(' ').map(parseFloat);
+      const x0 = parseFloat(holdedCardL.style.left);
+      const y0 = parseFloat(holdedCardL.style.top);
+      achievements.reset?.("chain");
+      spawnCard([x0 + (dx ?? 0) - boardRect.x - X0, y0 + (dy ?? 0) - boardRect.y - Y0], holdedCardL.innerHTML);
     } else {
       // console.log("card deleted");
     }
@@ -848,6 +305,7 @@ function repositionDeco(deco) {
   }
 }
 
+decorationsLayer.innerHTML = decos_preset;
 const decorations = document.querySelectorAll("#decorationsLayer > *");
 
 /* initializing decos */
@@ -882,10 +340,10 @@ const YTree = new DualSegTree(decorations, "topQ", "bottomQ");
 document.addEventListener('mousemove', ev => {
   if ((ev.buttons & 1) !== 1) return;
   const pos = [ev.clientX, ev.clientY];
-  if (holdedCard.classList.contains("holded")) {
-    const dx = pos[0] - holdedCard.start[0];
-    const dy = pos[1] - holdedCard.start[1];
-    holdedCard.style.translate = `${dx}px ${dy}px`;
+  if (holdedCardL.classList.contains("holded")) {
+    const dx = pos[0] - holdedCardL.start[0];
+    const dy = pos[1] - holdedCardL.start[1];
+    holdedCardL.style.translate = `${dx}px ${dy}px`;
   } else if (boardL.classList.contains("panning")) {
     X0 = pos[0] + boardL.pan0[0];
     Y0 = pos[1] + boardL.pan0[1];
@@ -921,6 +379,10 @@ document.addEventListener('mousemove', ev => {
 
   }
 });
+
+
+// remove loading overlay
+delete document.body.dataset.loading;
 
 </script>
 </body>

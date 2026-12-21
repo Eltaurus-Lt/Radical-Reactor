@@ -1,0 +1,117 @@
+@property --offset {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0;
+}
+
+:root {
+  --brim-col: yellowgreen;/*#7ED957;#6CC644;#5DBB63;#4CAF50;#6CC644;*/
+  --brim-outline: forestgreen;
+}
+
+drawer card {
+  position: relative;
+}
+
+card {
+  width: 5rem;
+  height: 7rem;
+  position: absolute;
+
+  font-size: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  background: white;
+  border: slategray solid 1px;
+  border-radius: 4px;
+
+  transform: translate(calc(-1 * var(--offset)), calc(-1 * var(--offset)));
+  box-shadow: 1px 1px 0 var(--brim-col),
+              2px 3px 0 var(--brim-col),
+              3px 4px 0 var(--brim-col),
+              4px 5px 0 var(--brim-outline),
+              calc(3px + var(--offset)) calc(3px + var(--offset)) 3px #0007,
+              calc(7px + var(--offset)) calc(7px + var(--offset)) 9px #0005;
+
+  --lifting-dur: .12s;
+  transition: --offset var(--lifting-dur) ease,
+              box-shadow var(--lifting-dur) ease;
+  cursor: grab;
+}
+card.holded {
+  --offset: 15px;
+  cursor: grabbing;
+  box-shadow: 1px 1px 0 var(--brim-col),
+              2px 3px 0 var(--brim-col),
+              3px 4px 0 var(--brim-col),
+              4px 5px 0 var(--brim-outline),
+              calc(3px + var(--offset)) calc(3px + var(--offset)) 20px #0003,
+              calc(7px + var(--offset)) calc(7px + var(--offset)) 35px #0001;
+}
+
+card.merging {
+  --offset: 15px;
+  --lifting-dur: .2s;
+  z-index: 150;
+  animation: mergeAnimation .3s ease forwards;
+  box-shadow: 1px 1px 0 var(--brim-col),
+              2px 3px 0 var(--brim-col),
+              3px 4px 0 var(--brim-col),
+              4px 5px 0 var(--brim-outline),
+              calc(3px + var(--offset)) calc(3px + var(--offset)) 20px #0003,
+              calc(7px + var(--offset)) calc(7px + var(--offset)) 35px #0001;
+}
+@keyframes mergeAnimation {
+  to {
+    translate: var(--offsetX) var(--offsetY);
+  }
+}
+
+card[cluster] {
+  background-color: color-mix(in srgb, white 80%, var(--cluster-col));
+}
+card[cluster="0"]  { --cluster-col: red; }
+card[cluster="1"]  { --cluster-col: lime; }
+card[cluster="2"]  { --cluster-col: blue; }
+card[cluster="3"]  { --cluster-col: yellow; }
+card[cluster="4"]  { --cluster-col: cyan; }
+card[cluster="5"]  { --cluster-col: magenta; }
+card[cluster="6"]  { --cluster-col: orange; }
+card[cluster="7"]  { --cluster-col: purple; }
+card[cluster="8"]  { --cluster-col: teal; }
+card[cluster="9"]  { --cluster-col: brown; }
+card[cluster="10"] { --cluster-col: pink; }
+card[cluster="11"] { --cluster-col: gold; }
+card[cluster="12"] { --cluster-col: olive; }
+card[cluster="13"] { --cluster-col: navy; }
+card[cluster="14"] { --cluster-col: maroon; }
+card[cluster="15"] { --cluster-col: turquoise; }
+card[cluster="16"] { --cluster-col: coral; }
+card[cluster="17"] { --cluster-col: indigo; }
+card[cluster="18"] { --cluster-col: crimson; }
+card[cluster="19"] { --cluster-col: chartreuse; }
+card[cluster="20"] { --cluster-col: darkviolet; }
+card[cluster="21"] { --cluster-col: deepskyblue; }
+card[cluster="22"] { --cluster-col: orangered; }
+card[cluster="23"] { --cluster-col: mediumspringgreen; }
+card[cluster="24"] { --cluster-col: hotpink; }
+
+card::after {
+  content: '';
+  display: block;
+  position: absolute;
+  inset: 0;
+
+  /* box-shadow: 4px 4px 5px #0005; */
+}
+
+/* holded card */
+body > card {
+  z-index: 200;
+}
+body > card:not(.holded) {
+  visibility: hidden;
+}

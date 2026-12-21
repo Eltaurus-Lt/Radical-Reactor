@@ -1,0 +1,71 @@
+layer#decorationsLayer {
+  z-index: -1;
+}
+
+print,
+layer#decorationsLayer > deco {
+  left: 0;
+  right: 0;
+  translate: -50% -50%;
+  transform: translate(var(--x), var(--y)) rotate(var(--angle));
+}
+
+deco {
+  display: block;
+  position: absolute;
+}
+
+deco.rock {
+  width: 70px;
+  height: 50px;
+  border-radius: 6px;
+  --prime-col: #2f2f2f;
+  background-color: color-mix(in lab, var(--prime-col) var(--blend, 50%), slategray);
+}
+
+/* 
+deco.rock[q="1"] {--prime-col: lime;}
+deco.rock[q="2"] {--prime-col: darkblue;}
+deco.rock[q="3"] {--prime-col: crimson;} 
+*/
+
+deco.pond {
+  width: 420px;
+  height: 420px;
+  background-color: #87cefac0;
+  mask-image: var(--mask);
+  filter: blur(10px);
+}
+
+/* prints */
+
+print {
+  position: absolute;
+  background: black;
+}
+print.deco {
+  width: 70px;
+  height: 50px;
+  
+  border-radius: 9px;
+  box-shadow: 0 0 0  9px white,
+              0 0 0 18px black,
+              0 0 0 27px white,
+              0 0 0 36px black,
+              0 0 0 45px white;
+}
+print.card {
+  opacity: 0;
+  transition: opacity 0.04s ease .08s;
+  
+  width: 5rem;
+  height: 7rem;
+  --angle: 0;
+  translate: 0;
+
+  border: white solid 9px;
+  border-radius: calc(4px + 9px);
+}
+print.printed {
+  opacity: 1;
+}

@@ -1,0 +1,37 @@
+{
+  "react15": {
+    "icon": "cup5.gif",
+    "name": "15 reactions",
+    "description": "Carry out 15 reactions",
+    "order": "",
+
+    "remaining": 15
+  },
+  "kanji": {
+    "description": "Make $ different kanji",
+    "name": "$ Kanji",
+    "icon": "cup$.gif",
+    "stages": {
+      "5": {},
+      "10": {"name": "\\o/ \\o/ \\o/"},
+      "15": {}
+    },
+    "order": ""
+  },
+  "chain": {
+    "icon": "",
+    "name": "Chain reaction $",
+    "description": "Peform $ reactions in a single move",
+    "order": "",
+    "stages": {
+      "2": {"icon": "chain.gif", "name": "Chain reaction", "description": "Cause more than one reaction with a single move"},
+      "5": {"icon": ""}
+    }
+  },
+  "splash": {
+    "icon": "splash.gif",
+    "name": "水の音",
+    "description": "Drop a card into a pond",
+    "order": ""
+  }
+}

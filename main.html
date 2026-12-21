@@ -68,14 +68,13 @@
 document.body.dataset.loading = 0; // show preloader
 
 /* loading file contents */
-const [filters_svg, decos_preset, achievements_dict, reactions, kanjiList] = await Promise.all([
+const [filters_svg, decos_preset, reactions, kanjiList] = await Promise.all([
   fetch('decos/filters/filters.svg').then(r=>r.text()),
   fetch('decos/decos.html').then(r=>r.text()),
-  fetch('achievements/achievements.json').then(r=>r.json()),
   fetch('reactions.json').then(r=>r.json()),
   fetch('kanji.json').then(r=>r.json())
 ]);
-import achievements from "/achievements/scripts.js";
+import achievements from "./achievements/scripts.js";
 // window.achs = achievements.dict;
 document.querySelector("interface button").onclick = () => achievements.log?.('log'); // todo: remove
 
